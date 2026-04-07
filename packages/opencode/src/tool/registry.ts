@@ -97,12 +97,22 @@ export namespace ToolRegistry {
                     directory: ctx.directory,
                     worktree: ctx.worktree,
                   } as unknown as PluginToolContext
-                  const result = await def.execute(args as any, pluginCtx)
-                  const out = await Truncate.output(result, {}, initCtx?.agent)
+                  const raw = await def.execute(args as any, pluginCtx)
+                  const text = typeof raw === "string" ? raw : raw.output
+                  const rawAttachments = typeof raw === "string" ? undefined : raw.attachments
+                  const out = await Truncate.output(text, {}, initCtx?.agent)
                   return {
                     title: "",
-                    output: out.truncated ? out.content : result,
+                    output: out.truncated ? out.content : text,
                     metadata: { truncated: out.truncated, outputPath: out.truncated ? out.outputPath : undefined },
+                    ...(rawAttachments?.length && {
+                      attachments: rawAttachments.map((a) => ({
+                        type: "file" as const,
+                        mime: a.mime,
+                        url: a.url,
+                        filename: a.filename,
+                      })),
+                    }),
                   }
                 },
               }),

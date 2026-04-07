@@ -26,10 +26,23 @@ type AskInput = {
   metadata: { [key: string]: any }
 }
 
+export type ToolAttachment = {
+  mime: string
+  url: string
+  filename?: string
+}
+
+export type ToolResult =
+  | string
+  | {
+      output: string
+      attachments?: ToolAttachment[]
+    }
+
 export function tool<Args extends z.ZodRawShape>(input: {
   description: string
   args: Args
-  execute(args: z.infer<z.ZodObject<Args>>, context: ToolContext): Promise<string>
+  execute(args: z.infer<z.ZodObject<Args>>, context: ToolContext): Promise<ToolResult>
 }) {
   return input
 }
